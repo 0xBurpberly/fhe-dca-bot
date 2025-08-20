@@ -2,12 +2,14 @@
 
 ## Overview
 
-A privacy-focused Dollar-Cost Averaging (DCA) bot that executes automated token purchases while maintaining complete user privacy through **Fully Homomorphic Encryption (FHE)** and **k-anonymity batching**. Built on Zama's FHEVM protocol with TEE-secured authorized relayers.
+A privacy-focused Dollar-Cost Averaging (DCA) bot that executes automated token purchases while maintaining complete
+user privacy through **Fully Homomorphic Encryption (FHE)** and **k-anonymity batching**. Built on Zama's FHEVM protocol
+with TEE-secured authorized relayers.
 
 ### Key Features
 
 - **End-to-End Privacy**: DCA amounts, intervals, and strategies encrypted client-side
-- **k-Anonymity**: Individual trades hidden within batches of 5-20 users  
+- **k-Anonymity**: Individual trades hidden within batches of 5-20 users
 - **MEV Protection**: Encrypted intents prevent front-running attacks
 - **TEE Security**: Authorized relayers with hardware-level protection
 - **Gas Optimization**: Batched execution reduces per-user costs by ~50%
@@ -19,7 +21,7 @@ A privacy-focused Dollar-Cost Averaging (DCA) bot that executes automated token 
 graph TD
     A[User Frontend] --> B[Encrypt DCA Parameters]
     B --> C[FHEVM Smart Contract]
-    C --> D[FHE Batch Aggregation] 
+    C --> D[FHE Batch Aggregation]
     D --> E[TEE Authorized Relayer]
     E --> F[Decrypt Aggregate Only]
     F --> G[Uniswap V3 Swap]
@@ -27,7 +29,7 @@ graph TD
     H --> I[User Wallets]
 ```
 
-See visual diagram [here](architecture.png) and detailed architecture and implementation in the [technical design](design.md).
+Detailed architecture and implementation in the [technical design](design.md).
 
 ## Quick Start
 
@@ -45,7 +47,7 @@ See visual diagram [here](architecture.png) and detailed architecture and implem
 git clone https://github.com/0xBurpberly/fhe-dca-bot
 cd fhe-dca-bot
 
-# Install dependencies  
+# Install dependencies
 npm install
 
 # Install Hardhat and FHEVM plugin
@@ -101,6 +103,7 @@ export default config;
 The project includes comprehensive test suites across three categories:
 
 ### Unit Tests
+
 ```bash
 # Core contract functionality
 npx hardhat test test/unit/PrivacyDCABot.test.ts
@@ -109,13 +112,15 @@ npx hardhat test test/unit/PrivacyDCABot.test.ts
 npx hardhat test --network hardhat
 ```
 
-### Integration Tests  
+### Integration Tests
+
 ```bash
 # End-to-end user flow
 npx hardhat test test/integration/EndToEndFlow.test.ts
 ```
 
 ### Privacy Tests
+
 ```bash
 # k-anonymity verification
 npx hardhat test test/privacy/AnonymityTests.test.ts
@@ -140,17 +145,20 @@ npx hardhat test --network sepolia
 The tests support three FHEVM runtime modes:
 
 1. **In-Memory Mode** (fastest, for unit tests)
+
 ```bash
 npx hardhat test --network hardhat
 ```
 
 2. **Localhost Mode** (local FHEVM node)
+
 ```bash
 npx hardhat node
 npx hardhat test --network localhost
 ```
 
 3. **Sepolia Mode** (testnet deployment)
+
 ```bash
 npx hardhat test --network sepolia
 ```
@@ -160,6 +168,7 @@ npx hardhat test --network sepolia
 ### Core Functions
 
 #### Submit DCA Intent
+
 ```solidity
 function submitDCAIntent(
     externalEuint64 inputEuint64Amount,
@@ -172,6 +181,7 @@ function submitDCAIntent(
 ```
 
 #### Execute Batch (Relayer Only)
+
 ```solidity
 function executeRelayerSwap(
     uint256 batchId,
@@ -181,6 +191,7 @@ function executeRelayerSwap(
 ```
 
 #### Batch Management
+
 ```solidity
 function forceAdvanceBatch() external
 function getBatchInfo(uint256 batchId) external view returns (...)
@@ -190,19 +201,22 @@ function getCurrentBatchStatus() external view returns (...)
 ## Privacy Guarantees
 
 ### What Remains Private ✓
+
 - Individual DCA amounts (encrypted end-to-end)
 - Purchase frequencies and intervals
-- Total user budgets and strategies  
+- Total user budgets and strategies
 - Trading patterns and timing preferences
 - Portfolio compositions and wealth levels
 
 ### What's Visible On-Chain ✕
+
 - Aggregate batch swap amounts
 - Number of participants per batch
 - Batch execution timestamps
 - User addresses (but not linked to amounts)
 
 ### Security Properties
+
 - **k-Anonymity**: Minimum 5 users per batch
 - **MEV Resistance**: Encrypted intent submission
 - **TEE Protection**: Hardware-secured relayer operations
@@ -211,6 +225,7 @@ function getCurrentBatchStatus() external view returns (...)
 ## Deployment
 
 ### Local Development
+
 ```bash
 # Start local FHEVM node
 npx hardhat node
@@ -220,6 +235,7 @@ npx hardhat run scripts/deploy.ts --network localhost
 ```
 
 ### Sepolia Testnet
+
 ```bash
 # Deploy to Sepolia
 npx hardhat run scripts/deploy.ts --network sepolia
@@ -229,6 +245,7 @@ npx hardhat verify --network sepolia <CONTRACT_ADDRESS>
 ```
 
 ### Production Setup
+
 1. Deploy contracts with multi-sig admin
 2. Setup TEE-secured relayer infrastructure
 3. Configure Chainlink Keepers for automation
@@ -237,6 +254,7 @@ npx hardhat verify --network sepolia <CONTRACT_ADDRESS>
 ## Usage Examples
 
 ### Basic DCA Strategy
+
 ```typescript
 import { fhevm, ethers } from "hardhat";
 
@@ -246,20 +264,11 @@ const intervals = 10;
 const frequency = 86400; // Daily
 
 // Encrypt parameters client-side
-const encryptedAmount = await fhevm
-  .createEncryptedInput(dcaBotAddress, userAddress)
-  .add64(amount)
-  .encrypt();
+const encryptedAmount = await fhevm.createEncryptedInput(dcaBotAddress, userAddress).add64(amount).encrypt();
 
-const encryptedIntervals = await fhevm
-  .createEncryptedInput(dcaBotAddress, userAddress)
-  .add64(intervals)
-  .encrypt();
+const encryptedIntervals = await fhevm.createEncryptedInput(dcaBotAddress, userAddress).add64(intervals).encrypt();
 
-const encryptedFrequency = await fhevm
-  .createEncryptedInput(dcaBotAddress, userAddress)
-  .add64(frequency)
-  .encrypt();
+const encryptedFrequency = await fhevm.createEncryptedInput(dcaBotAddress, userAddress).add64(frequency).encrypt();
 
 // Submit intent to contract
 await dcaBot.submitDCAIntent(
@@ -268,11 +277,12 @@ await dcaBot.submitDCAIntent(
   encryptedIntervals.handles[0],
   encryptedIntervals.inputProof,
   encryptedFrequency.handles[0],
-  encryptedFrequency.inputProof
+  encryptedFrequency.inputProof,
 );
 ```
 
 ### Advanced Strategies
+
 ```typescript
 // "Buy the dip" strategy with dynamic amounts
 const baseAmount = 1000;
@@ -280,24 +290,22 @@ const dipMultiplier = 2; // Double on 3% drops
 const condition = "ETH_DROP_3PCT";
 
 // These would be encoded in encrypted parameters
-const encryptedStrategy = await encryptDynamicStrategy(
-  baseAmount,
-  dipMultiplier,
-  condition
-);
+const encryptedStrategy = await encryptDynamicStrategy(baseAmount, dipMultiplier, condition);
 ```
 
 ## Gas Optimization
 
 ### Batch Size vs Cost Analysis
-| Batch Size | Gas per User | Cost Savings |
-|------------|--------------|--------------|
-| 1 (individual) | ~300k gas | 0% |
-| 5 (minimum) | ~180k gas | 40% |
-| 10 (optimal) | ~150k gas | 50% |
-| 20 (maximum) | ~130k gas | 57% |
+
+| Batch Size     | Gas per User | Cost Savings |
+| -------------- | ------------ | ------------ |
+| 1 (individual) | ~300k gas    | 0%           |
+| 5 (minimum)    | ~180k gas    | 40%          |
+| 10 (optimal)   | ~150k gas    | 50%          |
+| 20 (maximum)   | ~130k gas    | 57%          |
 
 ### Execution Costs
+
 - **Intent Submission**: ~100k gas per user
 - **Batch Execution**: ~200k gas total
 - **Token Distribution**: ~50k gas per user
@@ -305,18 +313,21 @@ const encryptedStrategy = await encryptDynamicStrategy(
 ## Security Considerations
 
 ### Smart Contract Security
+
 - Reentrancy guards on all external calls
 - Role-based access control
 - Input validation and overflow protection
 - Emergency pause mechanisms
 
 ### Privacy Security
+
 - No individual data exposure in events
 - Uniform gas consumption patterns
 - Encrypted storage for all sensitive data
 - TEE attestation for relayer operations
 
 ### Operational Security
+
 - Multi-signature admin controls
 - Relayer rotation capabilities
 - Comprehensive audit trails
@@ -335,12 +346,14 @@ const encryptedStrategy = await encryptDynamicStrategy(
 ## Monitoring & Analytics
 
 ### On-Chain Metrics
+
 - Batch execution frequency
 - Average batch size
 - Total volume processed
 - Gas efficiency metrics
 
 ### Privacy Metrics
+
 - k-anonymity distribution
 - Timing variance analysis
 - MEV protection effectiveness
@@ -348,4 +361,5 @@ const encryptedStrategy = await encryptDynamicStrategy(
 
 ---
 
-Built for [**Zama Bounty Program Season 9**](https://www.zama.ai/post/zama-bounty-program-season-9) - advancing privacy-preserving DeFi through Fully Homomorphic Encryption.
+Built for [**Zama Bounty Program Season 9**](https://www.zama.ai/post/zama-bounty-program-season-9) - advancing
+privacy-preserving DeFi through Fully Homomorphic Encryption.
